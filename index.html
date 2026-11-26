@@ -61,10 +61,10 @@
       <main class="main">
         <div class="page-head">
           <div><h1 class="page-title">Conversation</h1><p class="page-desc">A direct line to your personal voice companion.</p></div>
-          <span class="session-tag">LOCAL PREVIEW</span>
+          <span class="session-tag" id="sessionTag">AI ENGINE · SETUP REQUIRED</span>
         </div>
         <section class="chat-card" aria-label="Conversation panel">
-          <div class="chat-top"><div class="chat-top-left"><i class="mini-orb"></i> KARKI X <small>· CHAT</small></div><small id="clockLabel">READY WHEN YOU ARE</small></div>
+          <div class="chat-top"><div class="chat-top-left"><i class="mini-orb"></i> KARKI X <small>· CHAT</small></div><small id="clockLabel">AI CONNECTION PENDING</small></div>
           <div class="messages" id="messages" aria-live="polite">
             <div class="welcome" id="welcome">
               <div class="orb"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6M3 11v4M21 11v4"/></svg></div>
@@ -103,7 +103,7 @@
         <section class="panel">
           <div class="panel-head"><span class="panel-title">System</span><span class="panel-kicker">03 / INFO</span></div>
           <div class="control-row"><span>Interface</span><span>READY</span></div>
-          <div class="control-row"><span>Voice AI</span><span>NOT SET UP</span></div>
+          <div class="control-row"><span>Chat AI</span><span>SERVER CONNECTED</span></div>
           <div class="control-row"><span>Hardware link</span><span>NOT SET UP</span></div>
         </section>
       </aside>
@@ -129,14 +129,40 @@
       const row=document.createElement('div');row.className='message '+who;
       const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='user'?'YOU':'KX';
       const bubble=document.createElement('div');bubble.className='bubble';
-      const meta=document.createElement('div');meta.className='bubble-meta';meta.textContent=who==='user'?'YOU':'KARKI X · PREVIEW';
+      const meta=document.createElement('div');meta.className='bubble-meta';meta.textContent=who==='user'?'YOU':'KARKI X';
       const body=document.createElement('div');body.textContent=text;
       bubble.append(meta,body);row.append(avatar,bubble);messages.append(row);messages.scrollTop=messages.scrollHeight;
     }
-    function send(text){
-      const value=(text||'').trim();if(!value)return;
-      addMessage(value,'user');input.value='';
-      setTimeout(()=>addMessage('The interface is working. Voice AI is not connected yet — we will add the real response engine next.', 'assistant'),350);
+    let chatHistory=[];
+    let busy=false;
+    async function send(text){
+      const value=(text||'').trim();if(!value||busy)return;
+      addMessage(value,'user');input.value='';busy=true;
+      const sendButton=document.querySelector('.send-btn');sendButton.disabled=true;sendButton.style.opacity='.55';
+      $('#clockLabel').textContent='THINKING…';
+      const pending=document.createElement('div');pending.className='message';pending.id='thinkingMessage';
+      const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent='KX';
+      const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='Thinking…';
+      pending.append(avatar,bubble);messages.append(pending);messages.scrollTop=messages.scrollHeight;
+      chatHistory.push({role:'user',content:value});
+      try{
+        const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatHistory})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.error||'The AI service could not respond. Please try again.');
+        const answer=(data.reply||'I could not create a reply. Please try again.').trim();
+        chatHistory.push({role:'assistant',content:answer});
+        pending.remove();addMessage(answer,'assistant');
+        $('#clockLabel').textContent='AI ONLINE';
+        $('#sessionTag').textContent='AI CONNECTED';
+        $('#topStatus').classList.remove('offline');$('#topStatusText').textContent='AI ONLINE';
+      }catch(error){
+        chatHistory.pop();pending.remove();
+        addMessage(error.message||'Connection failed. Please try again.','assistant');
+        $('#clockLabel').textContent='CONNECTION ERROR';
+        if((error.message||'').toLowerCase().includes('api key'))notify('Add OPENAI_API_KEY in Vercel project environment variables.');
+      }finally{
+        busy=false;sendButton.disabled=false;sendButton.style.opacity='1';input.focus();
+      }
     }
     $('#chatForm').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
     document.querySelectorAll('.suggestion').forEach(btn=>btn.addEventListener('click',()=>send(btn.textContent)));
