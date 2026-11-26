@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101310">
+  <meta name="description" content="KARKI X — a personal voice companion control panel.">
+  <title>KARKI X — Control Panel</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{color-scheme:dark;--bg:#101310;--panel:#171b17;--panel2:#1d221d;--line:#2a302a;--text:#f0f1e9;--muted:#92998e;--soft:#c3c9bb;--accent:#c7f36b;--accent-ink:#18200d;--danger:#e5a18f;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--display:'Manrope',sans-serif}
+    *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% -15%,rgba(199,243,107,.075),transparent 34%),var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+    button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .shell{width:min(1440px,100%);margin:0 auto;padding:0 34px 34px}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}.brand-mark{width:34px;height:34px;border:1px solid #56634a;border-radius:10px;display:grid;place-items:center;color:var(--accent);font:500 13px var(--mono);letter-spacing:-1px}.brand-name{font:800 15px var(--display);letter-spacing:.12em}.brand-sub{font:10px var(--mono);color:var(--muted);letter-spacing:.13em;margin-top:3px}
+    .top-right{display:flex;align-items:center;gap:16px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font:11px var(--mono);letter-spacing:.04em}.dot{width:7px;height:7px;border-radius:50%;background:#777f73;box-shadow:0 0 0 4px rgba(119,127,115,.1)}.status.offline .dot{background:#d6a17f;box-shadow:0 0 0 4px rgba(214,161,127,.1)}
+    .icon-btn{height:38px;width:38px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);display:grid;place-items:center}.icon-btn:hover{background:var(--panel2);color:var(--text)}
+    .layout{display:grid;grid-template-columns:220px minmax(0,1fr) 260px;gap:24px;padding-top:28px;min-height:calc(100vh - 116px)}
+    .sidebar{padding:12px 0}.eyebrow{font:10px var(--mono);color:#788174;letter-spacing:.16em;text-transform:uppercase}.nav{display:grid;gap:5px;margin-top:17px}.nav-item{border:0;background:transparent;color:var(--muted);display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;text-align:left;font-size:13px}.nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}.nav-item.active{background:#222920;color:var(--accent)}.nav-item:hover:not(.active){background:#191e19;color:var(--text)}
+    .sidebar-note{margin-top:38px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015)}.sidebar-note p{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+    .main{min-width:0;display:flex;flex-direction:column}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:7px 0 22px}.page-title{font:700 clamp(23px,3vw,30px) var(--display);letter-spacing:-.055em;margin:0}.page-desc{font-size:12px;color:var(--muted);margin:7px 0 0}.session-tag{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:10px var(--mono);color:var(--muted);white-space:nowrap}
+    .chat-card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.018),transparent 45%),#141814;border-radius:15px;min-height:490px;display:flex;flex-direction:column;overflow:hidden;flex:1}
+    .chat-top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line)}.chat-top-left{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600}.mini-orb{width:8px;height:8px;border-radius:3px;background:var(--accent);transform:rotate(45deg)}.chat-top small{font:10px var(--mono);color:var(--muted)}
+    .messages{padding:24px;display:flex;flex-direction:column;gap:20px;flex:1}.welcome{margin:auto;max-width:390px;text-align:center;padding:34px 12px 40px}.orb{width:64px;height:64px;border:1px solid #4d5a40;background:radial-gradient(circle at 35% 30%,#34422a,#1b2318 68%);border-radius:20px;margin:0 auto 22px;display:grid;place-items:center;box-shadow:0 0 50px rgba(199,243,107,.07),inset 0 1px rgba(255,255,255,.07)}.orb svg{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:1.5}.welcome h2{font:700 21px var(--display);letter-spacing:-.04em;margin:0}.welcome p{font-size:12px;line-height:1.7;color:var(--muted);margin:9px 0 20px}.suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}.suggestion{border:1px solid var(--line);background:#191e19;color:#bdc4b7;border-radius:7px;padding:8px 10px;font-size:11px}.suggestion:hover{border-color:#65754f;color:var(--text)}
+    .message{display:flex;gap:10px;max-width:82%;align-items:flex-start}.message.user{align-self:flex-end;flex-direction:row-reverse}.avatar{width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#283223;color:var(--accent);display:grid;place-items:center;font:10px var(--mono)}.message.user .avatar{background:#30362d;color:#e7ebdf}.bubble{border:1px solid var(--line);border-radius:3px 12px 12px 12px;background:#1a201a;padding:11px 13px;color:#dce1d5;font-size:12px;line-height:1.65}.message.user .bubble{background:#293127;border-radius:12px 3px 12px 12px}.bubble-meta{font:9px var(--mono);color:#818a7b;margin-bottom:4px}
+    .composer-wrap{padding:15px 17px 17px;border-top:1px solid var(--line);background:rgba(0,0,0,.12)}.composer{display:flex;align-items:center;gap:9px;border:1px solid #343d31;background:#1b211a;border-radius:11px;padding:6px 7px 6px 14px}.composer input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:12px;padding:9px 0}.composer input::placeholder{color:#737d70}.send-btn{width:35px;height:35px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}.send-btn:hover{background:#d8ff85}.send-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}.mic-btn{width:35px;height:35px;border:1px solid var(--line);border-radius:8px;background:#252c23;color:#d7dfcf;display:grid;place-items:center}.mic-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}.mic-btn.listening{background:#3a2b24;border-color:#9a6d53;color:#ffc09e;animation:pulse 1.5s infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,192,158,.08)}}.composer-hint{font-size:10px;color:#717b6e;margin:9px 2px 0;display:flex;justify-content:space-between;gap:10px}
+    .rightbar{padding:10px 0}.panel{border:1px solid var(--line);background:#151a15;border-radius:12px;padding:16px;margin-bottom:13px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.panel-title{font:600 12px var(--display)}.panel-kicker{font:9px var(--mono);color:#778171;letter-spacing:.12em}.device-visual{height:126px;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(199,243,107,.08),transparent 65%);border-bottom:1px solid var(--line);margin:0 -2px 13px}.device-shape{width:62px;height:82px;border:1px solid #59644e;border-radius:18px;background:linear-gradient(145deg,#252d22,#151a14);display:grid;place-items:center;box-shadow:0 12px 35px #080a08}.device-shape svg{width:27px;height:27px;stroke:var(--accent);fill:none;stroke-width:1.4}.device-state{display:flex;justify-content:space-between;align-items:center;font-size:11px}.state-value{color:#d6a27f;font:10px var(--mono)}.panel-copy{color:var(--muted);font-size:10px;line-height:1.6;margin:10px 0 0}.control-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#c3cabb;margin:12px 0}.control-row span:last-child{font:10px var(--mono);color:var(--muted)}input[type=range]{width:100%;accent-color:var(--accent);height:3px}.muted-btn{width:100%;border:1px solid var(--line);border-radius:8px;background:#1b211a;color:#bfc7b6;padding:9px;font-size:10px;margin-top:10px}.muted-btn:hover{border-color:#667650;color:var(--text)}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#e8eddf;color:#172014;border-radius:9px;padding:11px 15px;font-size:12px;box-shadow:0 10px 35px #0008;transition:.2s;z-index:5;max-width:calc(100vw - 32px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .mobile-nav{display:none}.hidden{display:none!important}
+    @media(max-width:1050px){.layout{grid-template-columns:175px minmax(0,1fr)}.rightbar{display:none}.shell{padding-left:24px;padding-right:24px}}
+    @media(max-width:700px){.shell{padding:0 15px 88px}.topbar{height:66px}.brand-mark{width:31px;height:31px}.top-right{gap:10px}.status{font-size:9px}.layout{display:block;padding-top:19px;min-height:auto}.sidebar{display:none}.page-head{padding:4px 0 17px}.page-title{font-size:25px}.page-desc{font-size:11px;max-width:230px;line-height:1.5}.session-tag{font-size:9px;padding:6px 7px}.chat-card{min-height:calc(100dvh - 195px);border-radius:13px}.chat-top{height:48px;padding:0 13px}.messages{padding:15px 12px;min-height:300px}.welcome{padding:28px 3px}.welcome h2{font-size:19px}.welcome p{font-size:11px}.suggestion{font-size:10px;padding:7px 8px}.composer-wrap{padding:11px}.composer{gap:6px;padding-left:11px}.composer input{font-size:12px}.composer-hint{font-size:9px}.message{max-width:94%}.mobile-nav{position:fixed;z-index:4;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:4px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(16,19,16,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line)}.mobile-nav button{background:none;border:0;color:#7f887a;display:grid;justify-items:center;gap:4px;font-size:9px;padding:3px 12px}.mobile-nav button.active{color:var(--accent)}.mobile-nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}.toast{bottom:calc(75px + env(safe-area-inset-bottom))}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="KARKI X home">
+        <span class="brand-mark">KX</span>
+        <span><span class="brand-name">KARKI X</span><span class="brand-sub">PERSONAL VOICE SYSTEM</span></span>
+      </a>
+      <div class="top-right">
+        <div class="status offline" id="topStatus"><i class="dot"></i><span id="topStatusText">DEVICE OFFLINE</span></div>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1A1.7 1.7 0 0 0 4.2 12h-.2a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2v-.2a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1A1.7 1.7 0 0 0 20.6 9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.6Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="eyebrow">Workspace</div>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="chat"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/></svg>Conversation</button>
+          <button class="nav-item" data-view="device"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>Device</button>
+          <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2.6-1.5L13.6 2h-3.2L10 5.1a7 7 0 0 0-2.6 1.5l-2.4-1L3 9l2 1.5a7 7 0 0 0 0 3L3 15l2 3.4 2.4-1a7 7 0 0 0 2.6 1.5l.4 3.1h3.2l.4-3.1a7 7 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg>Settings</button>
+        </nav>
+        <div class="sidebar-note"><div class="eyebrow">Build status</div><p>The control interface is ready for the next step: connecting voice AI and the physical speaker.</p></div>
+      </aside>
+
+      <main class="main">
+        <div class="page-head">
+          <div><h1 class="page-title">Conversation</h1><p class="page-desc">A direct line to your personal voice companion.</p></div>
+          <span class="session-tag">LOCAL PREVIEW</span>
+        </div>
+        <section class="chat-card" aria-label="Conversation panel">
+          <div class="chat-top"><div class="chat-top-left"><i class="mini-orb"></i> KARKI X <small>· CHAT</small></div><small id="clockLabel">READY WHEN YOU ARE</small></div>
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="welcome" id="welcome">
+              <div class="orb"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6M3 11v4M21 11v4"/></svg></div>
+              <h2>Ready when you are.</h2>
+              <p>KARKI X is your personal voice companion. Start with a message or try voice input if your browser supports it.</p>
+              <div class="suggestions"><button class="suggestion">Say hello</button><button class="suggestion">What can you do?</button><button class="suggestion">Test the interface</button></div>
+            </div>
+          </div>
+          <div class="composer-wrap">
+            <form class="composer" id="chatForm">
+              <input id="messageInput" autocomplete="off" placeholder="Message KARKI X…" aria-label="Message KARKI X">
+              <button type="button" class="mic-btn" id="micBtn" aria-label="Use microphone" title="Voice input">
+                <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg>
+              </button>
+              <button type="submit" class="send-btn" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg></button>
+            </form>
+            <div class="composer-hint"><span id="micHint">Voice input availability depends on your browser.</span><span>ENTER TO SEND</span></div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="rightbar">
+        <section class="panel">
+          <div class="panel-head"><span class="panel-title">Your device</span><span class="panel-kicker">01 / STATUS</span></div>
+          <div class="device-visual"><div class="device-shape"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg></div></div>
+          <div class="device-state"><span>KARKI X hardware</span><span class="state-value">NOT CONNECTED</span></div>
+          <p class="panel-copy">Your physical speaker has not been paired yet. This status will update when the audio connection is added.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><span class="panel-title">Audio output</span><span class="panel-kicker">02 / SOUND</span></div>
+          <div class="control-row"><span>Output target</span><span>Robot speaker · planned</span></div>
+          <div class="control-row"><span>Volume preview</span><span id="volumeValue">65%</span></div>
+          <input type="range" min="0" max="100" value="65" id="volumeSlider" aria-label="Volume preview">
+          <p class="panel-copy">Volume control will connect to the physical speaker after Bluetooth audio is integrated.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><span class="panel-title">System</span><span class="panel-kicker">03 / INFO</span></div>
+          <div class="control-row"><span>Interface</span><span>READY</span></div>
+          <div class="control-row"><span>Voice AI</span><span>NOT SET UP</span></div>
+          <div class="control-row"><span>Hardware link</span><span>NOT SET UP</span></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="active" data-view="chat"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/></svg>Chat</button>
+    <button data-view="device"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>Device</button>
+    <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2.6-1.5L13.6 2h-3.2L10 5.1a7 7 0 0 0-2.6 1.5l-2.4-1L3 9l2 1.5a7 7 0 0 0 0 3L3 15l2 3.4 2.4-1a7 7 0 0 0 2.6 1.5l.4 3.1h3.2l.4-3.1a7 7 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg>Settings</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const messages = $('#messages');
+    const input = $('#messageInput');
+    const toast = $('#toast');
+    let toastTimer;
+    function notify(text){toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2800)}
+    function addMessage(text,who){
+      $('#welcome')?.remove();
+      const row=document.createElement('div');row.className='message '+who;
+      const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='user'?'YOU':'KX';
+      const bubble=document.createElement('div');bubble.className='bubble';
+      const meta=document.createElement('div');meta.className='bubble-meta';meta.textContent=who==='user'?'YOU':'KARKI X · PREVIEW';
+      const body=document.createElement('div');body.textContent=text;
+      bubble.append(meta,body);row.append(avatar,bubble);messages.append(row);messages.scrollTop=messages.scrollHeight;
+    }
+    function send(text){
+      const value=(text||'').trim();if(!value)return;
+      addMessage(value,'user');input.value='';
+      setTimeout(()=>addMessage('The interface is working. Voice AI is not connected yet — we will add the real response engine next.', 'assistant'),350);
+    }
+    $('#chatForm').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+    document.querySelectorAll('.suggestion').forEach(btn=>btn.addEventListener('click',()=>send(btn.textContent)));
+    $('#volumeSlider').addEventListener('input',e=>$('#volumeValue').textContent=e.target.value+'%');
+    $('#settingsBtn').addEventListener('click',()=>notify('Settings will be connected in the next build.'));
+    document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('[data-view="'+btn.dataset.view+'"]').forEach(x=>x.classList.add('active'));
+      if(btn.dataset.view==='device')notify('Hardware connection is not set up yet.');
+      if(btn.dataset.view==='settings')notify('Settings will be added after the voice engine.');
+      if(btn.dataset.view==='chat')input.focus();
+    }));
+    let recognition=null,listening=false;
+    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(SpeechRecognition){
+      recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=1;
+      recognition.onstart=()=>{listening=true;$('#micBtn').classList.add('listening');$('#micHint').textContent='Listening… speak now.'};
+      recognition.onend=()=>{listening=false;$('#micBtn').classList.remove('listening');$('#micHint').textContent='Voice input availability depends on your browser.'};
+      recognition.onerror=()=>notify('Microphone input failed. Check browser permissions and try again.');
+      recognition.onresult=e=>{const spoken=e.results[0][0].transcript;input.value=spoken;input.focus();notify('Voice captured. Press send when ready.')};
+    }else{$('#micHint').textContent='Speech recognition is not supported in this browser. You can type for now.'}
+    $('#micBtn').addEventListener('click',()=>{
+      if(!recognition){notify('This browser does not support speech recognition yet. Try typing instead.');return}
+      if(listening){recognition.stop();return}
+      try{recognition.start()}catch(e){notify('Microphone is busy. Please try again.')}
+    });
+  </script>
+</body>
+</html>
